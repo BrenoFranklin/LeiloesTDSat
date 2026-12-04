@@ -140,16 +140,44 @@ public class cadastroVIEW extends javax.swing.JFrame {
     }//GEN-LAST:event_cadastroNomeActionPerformed
 
     private void btnCadastrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCadastrarActionPerformed
+                String nome = cadastroNome.getText().trim();
+        String valorDigitado = cadastroValor.getText().trim();
+
+        if (nome.isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Informe o nome do produto.");
+            cadastroNome.requestFocusInWindow();
+            return;
+        }
+
+        int valor;
+        try {
+            valor = Integer.parseInt(valorDigitado);
+        } catch (NumberFormatException erro) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Informe um valor inteiro, como 120.");
+            cadastroValor.requestFocusInWindow();
+            return;
+        }
+
         ProdutosDTO produto = new ProdutosDTO();
-        String nome = cadastroNome.getText();
-        String valor = cadastroValor.getText();
-        String status = "A Venda";
         produto.setNome(nome);
-        produto.setValor(Integer.parseInt(valor));
-        produto.setStatus(status);
-        
-        ProdutosDAO produtodao = new ProdutosDAO();
-        produtodao.cadastrarProduto(produto);
+        produto.setValor(valor);
+        produto.setStatus("A Venda");
+
+        boolean cadastrado = new ProdutosDAO().cadastrarProduto(produto);
+
+        if (cadastrado) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Produto cadastrado com sucesso!");
+            cadastroNome.setText("");
+            cadastroValor.setText("");
+            cadastroNome.requestFocusInWindow();
+        } else {
+            javax.swing.JOptionPane.showMessageDialog(
+                    this,
+                    "Não foi possível cadastrar o produto.",
+                    "Falha no cadastro",
+                    javax.swing.JOptionPane.ERROR_MESSAGE
+            );
+        }
         
     }//GEN-LAST:event_btnCadastrarActionPerformed
 

@@ -136,12 +136,37 @@ public class listagemVIEW extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnVenderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVenderActionPerformed
-        String id = id_produto_venda.getText();
-        
-        ProdutosDAO produtosdao = new ProdutosDAO();
-        
-        //produtosdao.venderProduto(Integer.parseInt(id));
+                int id;
+        try {
+            id = Integer.parseInt(id_produto_venda.getText().trim());
+            if (id <= 0) {
+                throw new NumberFormatException();
+            }
+        } catch (NumberFormatException erro) {
+            javax.swing.JOptionPane.showMessageDialog(
+                    this, "Informe um ID inteiro maior que zero."
+            );
+            id_produto_venda.requestFocusInWindow();
+            return;
+        }
+
+        boolean vendido = new ProdutosDAO().venderProduto(id);
+        if (!vendido) {
+            javax.swing.JOptionPane.showMessageDialog(
+                    this,
+                    "Não foi possível registrar a venda. Confira se o ID existe "
+                    + "e se o produto está à venda.",
+                    "Venda não registrada",
+                    javax.swing.JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
         listarProdutos();
+        id_produto_venda.setText("");
+        javax.swing.JOptionPane.showMessageDialog(
+                this, "Venda registrada com sucesso!"
+        );
     }//GEN-LAST:event_btnVenderActionPerformed
 
     private void btnVendasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVendasActionPerformed

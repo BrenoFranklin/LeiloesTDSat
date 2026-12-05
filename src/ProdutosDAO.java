@@ -51,8 +51,21 @@ public class ProdutosDAO {
             return false;
         }
     }
-public ArrayList<ProdutosDTO> listarProdutos() {
-        String sql = "SELECT id, nome, valor, status FROM produtos ORDER BY id";
+    public ArrayList<ProdutosDTO> listarProdutos() {
+        return consultarProdutos(null);
+    }
+
+    public ArrayList<ProdutosDTO> listarProdutosVendidos() {
+        return consultarProdutos("Vendido");
+    }
+
+    private ArrayList<ProdutosDTO> consultarProdutos(String status) {
+        String sql = "SELECT id, nome, valor, status FROM produtos";
+        if (status != null) {
+            sql += " WHERE status = ?";
+        }
+        sql += " ORDER BY id";
+
         ArrayList<ProdutosDTO> produtos = new ArrayList<>();
 
         try (Connection conexao = new conectaDAO().connectDB()) {
@@ -60,23 +73,27 @@ public ArrayList<ProdutosDTO> listarProdutos() {
                 return produtos;
             }
 
-            try (PreparedStatement comando = conexao.prepareStatement(sql);
-                 java.sql.ResultSet resultado = comando.executeQuery()) {
+            try (PreparedStatement comando = conexao.prepareStatement(sql)) {
+                if (status != null) {
+                    comando.setString(1, status);
+                }
 
-                while (resultado.next()) {
-                    ProdutosDTO produto = new ProdutosDTO();
-                    produto.setId(resultado.getInt("id"));
-                    produto.setNome(resultado.getString("nome"));
-                    produto.setValor(resultado.getObject("valor", Integer.class));
-                    produto.setStatus(resultado.getString("status"));
-                    produtos.add(produto);
+                try (java.sql.ResultSet resultado = comando.executeQuery()) {
+                    while (resultado.next()) {
+                        ProdutosDTO produto = new ProdutosDTO();
+                        produto.setId(resultado.getInt("id"));
+                        produto.setNome(resultado.getString("nome"));
+                        produto.setValor(resultado.getObject("valor", Integer.class));
+                        produto.setStatus(resultado.getString("status"));
+                        produtos.add(produto);
+                    }
                 }
             }
-
-            return produtos;
         } catch (SQLException erro) {
             LOGGER.log(Level.WARNING, "Falha ao listar os produtos.", erro);
             return new ArrayList<>();
         }
+
+        return produtos;
     }
 }
